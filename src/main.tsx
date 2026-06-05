@@ -4,10 +4,11 @@ import "./index.css";
 
 import { createBrowserRouter, RouterProvider } from "react-router";
 import ParentLayout from "./pages/ParentLayout.tsx";
-import Home from "./pages/Home.tsx";
+import Home, { weatherloader, weatheraction } from "./pages/Home.tsx";
 import Calender from "./pages/Calender.tsx";
 import Settings from "./pages/Settings.tsx";
 import Map from "./pages/Map.tsx";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -16,6 +17,8 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <Home />,
+        loader: weatherloader,
+        action: weatheraction,
       },
       {
         path: "calender",

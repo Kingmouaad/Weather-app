@@ -1,15 +1,25 @@
-import styled from 'styled-components';
+import styled from "styled-components";
 
- export  const Switch = () => {
+export const Switch = ({
+  unitOfTemperature,
+  onToggleUnit,
+}: {
+  unitOfTemperature: boolean;
+  onToggleUnit: () => void;
+}) => {
   return (
     <StyledWrapper>
       <label className="switch">
-        <input type="checkbox" />
+        <input
+          type="checkbox"
+          checked={unitOfTemperature}
+          onChange={onToggleUnit}
+        />
         <span className="slider" />
       </label>
     </StyledWrapper>
   );
-}
+};
 
 const StyledWrapper = styled.div`
   /* The switch - the box around the slider */
@@ -33,36 +43,58 @@ const StyledWrapper = styled.div`
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background: #9fccfa;
+    background: #2f2f2f;
     border-radius: 50px;
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.5em;
+    font-weight: bold;
+    color: #ffffff;
+  }
+
+  .slider::before {
+    content: "C";
+    position: absolute;
+    left: 0.5em;
+    z-index: 1;
+  }
+
+  .slider::after {
+    content: "F";
+    position: absolute;
+    right: 0.5em;
+    z-index: 1;
   }
 
   .slider:before {
     position: absolute;
-    content: "C";
+    content: "";
     display: flex;
     align-items: center;
     justify-content: center;
     height: 2em;
     width: 2em;
     inset: 0;
-    background-color: white;
+    background-color: #ffffff;
     border-radius: 50px;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 2;
   }
 
   .switch input:checked + .slider {
-    background: #0974f1;
+    background: #2d7291;
   }
 
   .switch input:focus + .slider {
-    box-shadow: 0 0 1px #0974f1;
+    box-shadow: 0 0 1px #2d7291;
   }
 
   .switch input:checked + .slider:before {
     transform: translateX(1.6em);
-  }`;
+  }
+`;
 
 export default Switch;
