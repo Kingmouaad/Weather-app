@@ -1,7 +1,11 @@
+import { WorldMap } from "../components/WorldMap";
+
 export default function Map() {
   return (
-    <div>
-      <h1>Map</h1>
+    <div  className="relative size-full flex flex-col">
+      <WorldMap />
     </div>
   );
 }
+
+
