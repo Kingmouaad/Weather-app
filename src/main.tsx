@@ -5,8 +5,7 @@ import "./index.css";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import ParentLayout from "./pages/ParentLayout.tsx";
 import Home, { weatherloader, weatheraction } from "./pages/Home.tsx";
-import Calender from "./pages/Calender.tsx";
-import Settings from "./pages/Settings.tsx";
+import Calender, { calendarLoader, calendarAction } from "./pages/Calender.tsx";
 import Map from "./pages/Map.tsx";
 
 const router = createBrowserRouter([
@@ -23,14 +22,12 @@ const router = createBrowserRouter([
       {
         path: "calender",
         element: <Calender />,
+        loader: calendarLoader,
+        action: calendarAction,
       },
       {
         path: "map",
         element: <Map />,
-      },
-      {
-        path: "settings",
-        element: <Settings />,
       },
     ],
   },

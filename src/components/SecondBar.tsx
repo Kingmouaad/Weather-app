@@ -12,7 +12,7 @@ export default function SecondBar({
   return (
     <Fragment>
       <div className="flex flex-col gap-2 ">
-        <div className="text-2xl italic">Name</div>
+        <div className="text-2xl italic">Hello</div>
         <div className="">
           {new Date().toLocaleDateString("en-US", {
             weekday: "long",
@@ -32,7 +32,7 @@ export default function SecondBar({
             onToggleUnit={onToggleUnit}
           />
         </div>
-        <div>photo</div>
+       
       </div>
     </Fragment>
   );

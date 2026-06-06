@@ -37,15 +37,15 @@ export default function Home() {
       <Loader className="animate-spin" />
     </div>
   ) : (
-    <div className="size-full flex flex-col gap-4  ">
-      <div className="w-full h-15 justify-between flex items-center p-6 ">
+    <div className="size-full flex flex-col gap-4 overflow-y-auto overflow-x-hidden md:overflow-hidden">
+      <div className="w-full shrink-0 justify-between flex items-center p-4 sm:p-6">
         <SecondBar
           unitOfTemperature={unitOfTemperature}
           onToggleUnit={toggleUnit}
         />
       </div>
-      <div className="flex-1 flex gap-4">
-        <div className="border-[#161616] border-2 flex-1 rounded-2xl flex flex-col p-5 rounded-xl">
+      <div className="flex-1 flex flex-col xl:flex-row gap-4 min-h-0">
+        <div className="border-[#161616] border-2 flex-[1_1_auto] xl:flex-1 min-w-0 rounded-2xl flex flex-col p-4 sm:p-5">
           <HomeLeftCard
             data={data}
             tem={displaytem}
@@ -53,7 +53,7 @@ export default function Home() {
             weatherCodeToLabel={weatherCodeToLabel}
           />
         </div>
-        <div className=" flex-1  flex flex-col p-3">
+        <div className="flex-[1_1_auto] xl:flex-1 min-w-0 flex flex-col p-2 sm:p-3">
           <HomeRightCard
             data={data}
             tem={displaytem}

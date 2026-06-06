@@ -22,8 +22,8 @@ export default function HomeRightCard({
   }));
 
   return (
-    <div className="flex flex-col h-full w-full gap-4">
-      <div className="flex h-[40%] w-full flex-col gap-5 rounded-2xl bg-black p-5 border-[#161616] border-2">
+    <div className="flex flex-col h-full w-full gap-4 min-h-0">
+      <div className="flex shrink-0 w-full flex-col gap-4 rounded-2xl bg-black p-4 sm:p-5 border-[#161616] border-2">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-white">7 Days Forecast</h2>
         <div className="flex gap-3">
@@ -85,8 +85,8 @@ export default function HomeRightCard({
       </div>
     </div>
     
-    <div className="flex flex-1 gap-4">
-      <div className="flex-1 flex flex-col gap-4 rounded-2xl bg-black p-5 border-[#161616] border-2">
+    <div className="flex flex-col lg:flex-row flex-1 gap-4 min-h-0">
+      <div className="flex-1 flex flex-col gap-4 rounded-2xl bg-black p-4 sm:p-5 border-[#161616] border-2 overflow-x-auto min-h-[250px]">
         <h2 className="text-xl font-bold text-white">Precipitation</h2>
         <div className="flex flex-1 items-end justify-between gap-3 pt-2">
           {days.map((day: any) => {
@@ -112,7 +112,7 @@ export default function HomeRightCard({
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col gap-4 rounded-2xl bg-black p-5 ">
+      <div className="flex-[1_1_auto] lg:flex-1 flex flex-col gap-4 rounded-2xl bg-black p-4 sm:p-5 ">
         <h2 className="text-xl font-bold text-white">Other Countries</h2>
         <div className="flex  flex-col gap-3 flex-1 justify-center ">
           {data.otherCities?.map((cityData: any) => {
