@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Search, Loader, MapPin, Droplets, Wind, ChevronLeft, ChevronRight } from "lucide-react";
 import { weatherCodeToImage, weatherCodeToLabel } from "../utils/weather";
 import {
@@ -14,7 +14,7 @@ import {
   isAfter,
   parseISO,
 } from "date-fns";
-import { useLoaderData, useNavigation, Form, useSubmit, redirect, type LoaderFunctionArgs } from "react-router";
+import { useLoaderData, useNavigation, Form, useSubmit, redirect, type LoaderFunctionArgs, useActionData } from "react-router";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 interface DailyForecast {
@@ -134,7 +134,22 @@ export async function calendarAction({ request }: LoaderFunctionArgs) {
   const date = formData.get("date")?.toString().trim();
 
   const url = new URL(request.url);
-  if (city) url.searchParams.set("city", city);
+  
+  if (city) {
+    try {
+      const geoRes = await fetch(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`
+      );
+      const geoData = await geoRes.json();
+      if (!geoData.results?.length) {
+        return { error: `City "${city}" does not exist. Please try a different name!` };
+      }
+      url.searchParams.set("city", city);
+    } catch (err) {
+      return { error: "Failed to search for city. Please try again later." };
+    }
+  }
+  
   if (date) url.searchParams.set("date", date);
 
   return redirect(url.pathname + url.search);
@@ -143,11 +158,18 @@ export async function calendarAction({ request }: LoaderFunctionArgs) {
 // ─── Component ──────────────────────────────────────────────────────────────
 export default function Calender() {
   const data = useLoaderData() as CalendarData;
+  const actionData = useActionData() as { error?: string };
   const navigation = useNavigation();
   const submit = useSubmit();
   
   const [inputValue, setInputValue] = useState(data.city);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (actionData?.error) {
+      window.alert(actionData.error);
+    }
+  }, [actionData]);
 
   const loading = navigation.state === "loading";
   const currentMonth = parseISO(`${data.currentMonthIso}-01`);
@@ -184,9 +206,9 @@ export default function Calender() {
   const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   return (
-    <div className="h-full w-full flex flex-col lg:flex-row gap-4 p-1 overflow-hidden">
+    <div className="h-full w-full flex flex-col lg:flex-row gap-4 p-1 lg:overflow-hidden overflow-auto">
       {/* ══════════ LEFT PANEL ══════════ */}
-      <div className="flex flex-col gap-2 overflow-hidden flex-1 lg:flex-[0_0_65%] min-h-[400px]">
+      <div className="flex flex-col gap-2 lg:overflow-hidden shrink-0 lg:flex-[0_0_65%] min-h-[400px]">
         {/* Header: Title + Search */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <h1 className="text-2xl font-bold text-white tracking-tight">Calendar</h1>
@@ -332,7 +354,7 @@ export default function Calender() {
       </div>
 
       {/* ══════════ RIGHT PANEL ══════════ */}
-      <div className="flex flex-col gap-3 overflow-hidden flex-1 lg:flex-[0_0_calc(35%-16px)] min-h-[300px]">
+      <div className="flex flex-col gap-3 lg:overflow-hidden shrink-0 lg:flex-[0_0_calc(35%-16px)] min-h-[300px]">
         {/* Selected Day Detail Card */}
         {selectedForecast ? (
           <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl p-4 sm:p-5 flex flex-col gap-3 sm:gap-4 animate-[fadeIn_0.25s_ease-out] shrink-0">
@@ -396,7 +418,7 @@ export default function Calender() {
             </div>
           </div>
         ) : (
-          <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 shrink-0 h-full lg:h-auto lg:flex-1">
+          <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 shrink-0 h-48 lg:h-auto lg:flex-1">
             <div className="w-14 h-14 rounded-full bg-[#1a1a1a] flex items-center justify-center">
               <MapPin size={24} className="text-[#333]" />
             </div>
@@ -408,7 +430,7 @@ export default function Calender() {
 
         {/* Upcoming Days Summary */}
         {data.daily.length > 0 && (
-          <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl p-3 flex flex-col gap-2 min-h-0 flex-1 overflow-hidden">
+          <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl p-3 flex flex-col gap-2 shrink-0 h-64 lg:h-auto lg:min-h-0 lg:flex-1 overflow-hidden">
             <h3 className="text-white text-[10px] sm:text-xs font-semibold uppercase tracking-wider shrink-0">
               Upcoming Days
             </h3>
@@ -427,7 +449,7 @@ export default function Calender() {
                   <button
                     key={day.date}
                     onClick={() => setSelectedDate(isActive ? null : day.date)}
-                    className={`flex items-center justify-between px-3 py-2 rounded-xl transition-all duration-200 cursor-pointer shrink-0 ${
+                    className={`flex flex-1 items-center justify-between px-3 py-2 rounded-xl transition-all duration-200 cursor-pointer shrink-0 ${
                       isActive
                         ? "bg-[#1a2a3a] border border-[#00c8e8]/30"
                         : "bg-[#161616] border border-transparent hover:bg-[#1a1a1a]"

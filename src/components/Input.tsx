@@ -12,20 +12,28 @@ export const Input = () => {
     setValue(currentCity);
   }, [currentCity]);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmed = value.trim();
 
-    if (!trimmed) {
+    if (!trimmed || trimmed === currentCity) {
       setValue(currentCity);
       return;
     }
 
-    if (trimmed === currentCity) {
-      return;
+    try {
+      const geoRes = await fetch(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=1`
+      );
+      const geoData = await geoRes.json();
+      if (!geoData.results?.length) {
+        window.alert(`City "${trimmed}" does not exist. Please try a different name!`);
+        return;
+      }
+      navigate(`/?city=${encodeURIComponent(trimmed)}`);
+    } catch (err) {
+      window.alert("Failed to search for city. Please try again later.");
     }
-
-    navigate(`/?city=${encodeURIComponent(trimmed)}`);
   };
 
   return (
